@@ -1,4 +1,10 @@
 # Changelog
+## Unreleased — 2026-12-13
+- Wave 5 primitive audit/polish (`@yeds/ui-react` ui.css + primitives):
+  - **Content-edge alignment:** `TopBar` uses gutter padding; leading/trailing `IconBtn` get optical negative margin so the 24px glyph sits on the content edge (hit box may overhang). Clickable `ListItem` hover-fill padding is compensated with negative margin so visible content matches static rows. `TabBar` has zero horizontal inset. `Sheet` header `IconBtn`s get the same optical edge treatment; `.ye-sheet-title` locked to h2.
+  - **Rest-state fill XOR outline + flatness:** explicit transparent/no-border resets on `Chip`/`Pill`/`IconBtn`/`Card`/`ListItem`/`Sheet`/`Tab`/`TabBar`/`Toast`; zero `box-shadow` on chrome/surfaces (outlines for focus only).
+  - **Radius & type:** surfaces stay r1/r2/r3 (never pill); controls keep pill. TopBar title → h1, sheet title → h2, card title → body + h2 weight, pills/chips/seg → body 16. `Text` kind accepts `h1`/`h2`/`muted`. Shared `:focus-visible` rings; chip-remove hit area expanded to ≥48 via optical `::after`.
+  - WebView setup template: outline-only field, pill button, locked type scale (no fill+outline, no mid-sizes).
 ## Unreleased — 2026-11-04
 - `YE_APPS`: added Yeboard (https://board.yerik.xyz, icon: `IconLayoutCollage`) — local-only desktop reference boards. Place it after Yejournal, before the coming-soon apps.
 ## Unreleased — 2026-10-23
