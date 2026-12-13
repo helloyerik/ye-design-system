@@ -1,9 +1,10 @@
 /**
  * ye-design-system primitives — the ONLY place buttons/rows/chips/sheets/toasts are born.
  * Canon: hit target >= 48 px (primary 56), pills ONLY for controls, surfaces r1/r2/r3 (12/20/28), no shadows,
- * at rest a control is filled OR outlined (never both), three text styles (title/body/caption), monochrome.
+ * at rest a control is filled OR outlined (never both), four text styles (h1/h2/body/muted), monochrome,
+ * content-edge alignment (hit padding must not push visible icons/labels inward).
  * Icons are passed as nodes (apps wrap these with their own createIcon map). Copy comes from the app (i18n).
- * Extracted from yephotos frontend/src/ui.tsx (2026-10-15); class names are `ye-*`, styles in ui.css.
+ * Class names are `ye-*`, styles in ui.css.
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode, type InputHTMLAttributes, type ButtonHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes } from 'react'
 
@@ -25,7 +26,8 @@ export function Pill({ children, onClick, kind = 'secondary', icon, type = 'butt
   return <button type={type} className={cls} aria-pressed={pressed} aria-busy={busy || undefined} onClick={onClick} disabled={disabled || busy} {...rest}>{icon}<span>{children}</span></button>
 }
 
-/** List row >= 56 px: icon/thumb · title · meta · action. */
+/** List row >= 56 px: icon/thumb · title · meta · action.
+ * Static and clickable rows share the same content edge; clickable hover-fill pad is optical only (see ui.css). */
 export function ListItem({ icon, thumb, title, meta, onClick, action, dense }: { icon?: ReactNode; thumb?: string; title: ReactNode; meta?: ReactNode; onClick?: () => void; action?: ReactNode; dense?: boolean }) {
   const body = <>{thumb ? <img className="ye-listitem-thumb" src={thumb} alt="" loading="lazy" /> : icon ?? null}<span className="ye-listitem-title">{title}</span>{meta !== undefined && <span className="ye-muted">{meta}</span>}</>
   const cls = 'ye-listitem' + (dense ? ' ye-listitem-dense' : '')
@@ -56,7 +58,8 @@ export const TextBtn = ({ children, onClick, current }: { children: ReactNode; o
   <button type="button" className="ye-textbtn" onClick={onClick} aria-current={current ? 'page' : undefined}>{children}</button>
 )
 
-/** Sticky top bar; `back` is a ready node (usually an IconBtn wired to the app back stack). */
+/** Sticky top bar; `back` is a ready node (usually an IconBtn wired to the app back stack).
+ * Leading/trailing IconBtn glyphs optically align to the gutter (hit box may overhang). */
 export function TopBar({ title, sub, back, actions }: { title: ReactNode; sub?: ReactNode; back?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="ye-topbar">
@@ -106,8 +109,8 @@ export const Empty = ({ icon, title, text, action }: { icon: ReactNode; title: s
 )
 export const Loading = ({ label = 'Loading' }: { label?: string }) => <div className="ye-loading" aria-label={label}><span /></div>
 
-/** The three text styles. Nothing else sets font-size. */
-export const Text = ({ as: Tag = 'p', kind = 'body', children, className = '' }: { as?: 'p' | 'span' | 'h1' | 'h2' | 'h3' | 'div'; kind?: 'title' | 'body' | 'caption'; children: ReactNode; className?: string }) => (
+/** The four locked text styles (h1/title, h2, body, muted/caption). Nothing else sets font-size. */
+export const Text = ({ as: Tag = 'p', kind = 'body', children, className = '' }: { as?: 'p' | 'span' | 'h1' | 'h2' | 'h3' | 'div'; kind?: 'title' | 'h1' | 'h2' | 'body' | 'caption' | 'muted'; children: ReactNode; className?: string }) => (
   <Tag className={`ye-text-${kind}${className ? ' ' + className : ''}`}>{children}</Tag>
 )
 

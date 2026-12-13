@@ -1,64 +1,77 @@
 /* ye-design-system primitives. Requires a tokens.css from build/<app>/ loaded first.
    Canon: hit >= 48 (--ye-size-touch), primary 56; pill radius ONLY on controls; surfaces r1/r2/r3; no shadows;
-   at rest a control is filled OR outlined, never both; 4 text styles (h1/h2/body/muted); monochrome.
-   App layout hooks (set on :root by the app): --ye-inset-bottom (safe area / tab bar), --ye-toast-bottom.
-   Extracted 1:1 from yephotos app.css (2026-10-15) so the migration is pixel-identical. */
+   at rest a control is filled OR outlined, never both; 4 text styles (h1/h2/body/muted); monochrome;
+   content-edge alignment (hit padding must not push visible icons/labels inward).
+   App layout hooks (set on :root by the app): --ye-inset-bottom (safe area / tab bar), --ye-toast-bottom. */
 .ye-text-h1, .ye-text-title { font-size: var(--ye-type-h1-size); line-height: var(--ye-type-h1-line); font-weight: var(--ye-type-h1-weight); margin: 0; }
 .ye-text-h2 { font-size: var(--ye-type-h2-size); line-height: var(--ye-type-h2-line); font-weight: var(--ye-type-h2-weight); margin: 0; }
 .ye-text-body { font-size: var(--ye-type-body-size); line-height: var(--ye-type-body-line); font-weight: var(--ye-type-body-weight); margin: 0; }
 .ye-text-muted, .ye-text-caption { font-size: var(--ye-type-muted-size); line-height: var(--ye-type-muted-line); color: var(--ye-dim); margin: 0; }
 .ye-muted { color: var(--ye-dim); font-size: var(--ye-type-muted-size); margin: 0; }
 .ye-error { color: var(--ye-err); font-size: var(--ye-type-muted-size); margin: 0; }
-.ye-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: var(--ye-size-primary); width: fit-content; max-width: 100%; border-radius: var(--ye-radius-pill); color: var(--ye-tab-fg, var(--ye-dim)); font-size: var(--ye-type-muted-size); transition: color .2s var(--ye-ease-emphasized), background-color .2s var(--ye-ease-emphasized); }
+.ye-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: var(--ye-size-primary); width: fit-content; max-width: 100%; padding: 0; border: 0; border-radius: var(--ye-radius-pill); background: transparent; box-shadow: none; color: var(--ye-tab-fg, var(--ye-dim)); font: inherit; font-size: var(--ye-type-muted-size); transition: color .2s var(--ye-ease-emphasized), background-color .2s var(--ye-ease-emphasized); }
 .ye-tab.is-active, .ye-tab[aria-current='page'] { color: var(--ye-tab-active-fg, var(--ye-fg)); }
 .ye-tab:active { background: var(--ye-tab-pressed, var(--ye-tone)); }
-.ye-topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px 12px 8px 16px; background: var(--ye-bg); }
+/* TopBar: gutter padding; leading/trailing IconBtn optical margin so the 24px glyph sits on the content edge (hit box may overhang). */
+.ye-topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px var(--ye-space-gutter); background: var(--ye-bg); box-shadow: none; }
 .ye-topbar-title { flex: 1; min-width: 0; }
-.ye-topbar-title h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ye-topbar-title h1 { margin: 0; font-size: var(--ye-type-h1-size); line-height: var(--ye-type-h1-line); font-weight: var(--ye-type-h1-weight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ye-topbar-actions { display: flex; gap: 4px; align-items: center; }
-.ye-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: var(--ye-iconbtn-size, var(--ye-size-touch)); height: var(--ye-iconbtn-size, var(--ye-size-touch)); flex: none; border-radius: 50%; color: var(--ye-fg); background: var(--ye-iconbtn-bg, transparent); transition: background-color .15s var(--ye-ease-emphasized), opacity .15s var(--ye-ease-emphasized), transform .1s var(--ye-ease-emphasized); }
+.ye-iconbtn { --ye-iconbtn-box: var(--ye-iconbtn-size, var(--ye-size-touch)); display: inline-flex; align-items: center; justify-content: center; width: var(--ye-iconbtn-box); height: var(--ye-iconbtn-box); flex: none; padding: 0; border: 0; border-radius: 50%; color: var(--ye-fg); background: var(--ye-iconbtn-bg, transparent); box-shadow: none; font: inherit; transition: background-color .15s var(--ye-ease-emphasized), opacity .15s var(--ye-ease-emphasized), transform .1s var(--ye-ease-emphasized); }
 .ye-iconbtn:hover { background: var(--ye-iconbtn-hover, var(--ye-tone)); }
 .ye-iconbtn:active, .ye-iconbtn.is-active { background: var(--ye-tone2); }
-.ye-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ye-pill-h, var(--ye-size-touch)); padding: 0 var(--ye-pill-px, 20px); border-radius: var(--ye-radius-pill); font-weight: var(--ye-pill-weight, 600); white-space: nowrap; transition: background-color .15s var(--ye-ease-emphasized), transform .1s var(--ye-ease-emphasized); }
+.ye-topbar > .ye-iconbtn:first-child { margin-inline-start: calc((var(--ye-iconbtn-box) - var(--ye-size-icon)) / -2); }
+.ye-topbar-actions > .ye-iconbtn:last-child { margin-inline-end: calc((var(--ye-iconbtn-box) - var(--ye-size-icon)) / -2); }
+/* Pill = Button: fill OR ghost at rest, never fill+outline. */
+.ye-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ye-pill-h, var(--ye-size-touch)); padding: 0 var(--ye-pill-px, 20px); border: 0; border-radius: var(--ye-radius-pill); box-shadow: none; font: inherit; font-size: var(--ye-type-body-size); font-weight: var(--ye-pill-weight, 600); white-space: nowrap; transition: background-color .15s var(--ye-ease-emphasized), transform .1s var(--ye-ease-emphasized); }
 .ye-pill:active:not(:disabled) { transform: scale(.97); }
 .ye-pill-primary { background: var(--ye-pill-primary-bg, var(--ye-fg)); color: var(--ye-pill-primary-fg, var(--ye-on-fg)); }
-.ye-pill-secondary { background: var(--ye-pill-secondary-bg, var(--ye-tone2)); }
-.ye-pill-ghost { background: transparent; }
+.ye-pill-secondary { background: var(--ye-pill-secondary-bg, var(--ye-tone2)); color: var(--ye-fg); }
+.ye-pill-ghost { background: transparent; color: var(--ye-fg); }
 .ye-pill-ghost:hover, .ye-pill-ghost.is-on { background: var(--ye-tone); }
 .ye-pill-danger { background: var(--ye-pill-danger-bg, var(--ye-danger)); color: var(--ye-pill-danger-fg, var(--ye-on-danger)); }
-.ye-listitem { display: flex; align-items: center; gap: 16px; min-height: var(--ye-size-primary); padding: 4px 12px; border-radius: var(--ye-radius-r1); text-align: left; }
+/* ListItem: static rows pad 0 so content sits on the section edge; clickable rows add hover-fill pad with compensating negative margin. */
+.ye-listitem { --ye-listitem-pad-x: 12px; display: flex; align-items: center; gap: 16px; min-height: var(--ye-size-primary); padding: 4px 0; border: 0; border-radius: var(--ye-radius-r1); background: transparent; box-shadow: none; font: inherit; font-size: var(--ye-type-body-size); color: inherit; text-align: left; }
 .ye-listitem-dense { min-height: var(--ye-size-touch); }
 .ye-listitem-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ye-listitem-thumb { width: 40px; height: 40px; border-radius: var(--ye-radius-r1); object-fit: cover; }
+button.ye-listitem { box-sizing: border-box; width: calc(100% + 2 * var(--ye-listitem-pad-x)); margin-inline: calc(var(--ye-listitem-pad-x) * -1); padding: 4px var(--ye-listitem-pad-x); cursor: pointer; }
+button.ye-listitem:hover { background: var(--ye-tone); }
+button.ye-listitem:active { background: var(--ye-tone2); }
 .ye-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.ye-card { display: flex; flex-direction: column; gap: 4px; text-align: left; min-height: var(--ye-size-touch); }
-.ye-card-cover { aspect-ratio: 1; border-radius: var(--ye-radius-r2); background: var(--ye-tone); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.ye-card { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font: inherit; color: inherit; text-align: left; min-height: var(--ye-size-touch); cursor: pointer; }
+.ye-card-cover { aspect-ratio: 1; border-radius: var(--ye-radius-r2); background: var(--ye-tone); overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: none; }
 .ye-card-cover img { width: 100%; height: 100%; object-fit: cover; }
-.ye-card-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ye-textbtn { min-height: var(--ye-size-touch); padding: 0 4px; color: var(--ye-dim); font-size: var(--ye-type-muted-size); }
+.ye-card-title { font-size: var(--ye-type-body-size); line-height: var(--ye-type-body-line); font-weight: var(--ye-type-h2-weight); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ye-textbtn { min-height: var(--ye-size-touch); padding: 0 4px; border: 0; background: transparent; box-shadow: none; color: var(--ye-dim); font: inherit; font-size: var(--ye-type-muted-size); }
 .ye-textbtn[aria-current] { color: var(--ye-fg); }
 .ye-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 64px 24px; color: var(--ye-dim); }
-.ye-empty h2 { color: var(--ye-fg); }
+.ye-empty h2 { margin: 0; color: var(--ye-fg); font-size: var(--ye-type-h2-size); line-height: var(--ye-type-h2-line); font-weight: var(--ye-type-h2-weight); }
 .ye-empty .ye-pill { margin-top: 8px; }
 .ye-loading { display: flex; justify-content: center; padding: 64px; }
-.ye-loading span { width: 48px; height: 12px; border-radius: var(--ye-radius-pill); background: var(--ye-tone2); animation: ye-pulse 1s var(--ye-ease-emphasized) infinite alternate; }
+.ye-loading span { width: 48px; height: 12px; border-radius: var(--ye-radius-pill); background: var(--ye-tone2); box-shadow: none; animation: ye-pulse 1s var(--ye-ease-emphasized) infinite alternate; }
 @keyframes ye-pulse { from { opacity: .4; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ye-loading span { animation: none; opacity: .7; } }
 .ye-chips { display: flex; gap: 8px; overflow-x: auto; }
-.ye-chip { min-height: var(--ye-ctl-chip-h, var(--ye-size-chip)); padding: 0 16px; border-radius: var(--ye-radius-pill); border: 1px solid var(--ye-line); white-space: nowrap; position: relative; }
+/* Chip: OUTLINE at rest (transparent fill); FILLED when on. Hit pad via ::after outside layout. */
+.ye-chip { min-height: var(--ye-ctl-chip-h, var(--ye-size-chip)); padding: 0 16px; border-radius: var(--ye-radius-pill); border: 1px solid var(--ye-line); background: transparent; box-shadow: none; color: var(--ye-fg); font: inherit; font-size: var(--ye-type-body-size); white-space: nowrap; position: relative; }
 .ye-chip::after { content: ''; position: absolute; inset: -4px 0; }
 .ye-chip.is-on { background: var(--ye-fg); color: var(--ye-on-fg); border-color: var(--ye-fg); }
 .ye-scrim { position: fixed; inset: 0; z-index: 50; background: var(--ye-scrim); display: flex; align-items: flex-end; justify-content: center; animation: ye-fade .2s var(--ye-ease-emphasized); }
-.ye-sheet { width: 100%; max-height: 85vh; overflow: auto; background: var(--ye-surface); border-radius: var(--ye-radius-r3) var(--ye-radius-r3) 0 0; padding: 24px 20px calc(20px + var(--ye-inset-bottom, env(safe-area-inset-bottom, 0px))); display: flex; flex-direction: column; gap: 16px; animation: ye-up .3s var(--ye-ease-emphasized); }
+/* Sheet: surface fill only (r3), never pill radius / never box-shadow. IconBtns at the content edge optically. */
+.ye-sheet { width: 100%; max-height: 85vh; overflow: auto; background: var(--ye-surface); border: 0; box-shadow: none; border-radius: var(--ye-radius-r3) var(--ye-radius-r3) 0 0; padding: var(--ye-space-section) var(--ye-space-margin) calc(var(--ye-space-margin) + var(--ye-inset-bottom, env(safe-area-inset-bottom, 0px))); display: flex; flex-direction: column; gap: 16px; animation: ye-up .3s var(--ye-ease-emphasized); }
+.ye-sheet-title { margin: 0; font-size: var(--ye-type-h2-size); line-height: var(--ye-type-h2-line); font-weight: var(--ye-type-h2-weight); }
 .ye-sheet-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.ye-sheet > .ye-iconbtn:first-child, .ye-sheet-header > .ye-iconbtn:first-child { margin-inline-start: calc((var(--ye-iconbtn-box) - var(--ye-size-icon)) / -2); }
+.ye-sheet > .ye-iconbtn:last-child, .ye-sheet-header > .ye-iconbtn:last-child { margin-inline-end: calc((var(--ye-iconbtn-box) - var(--ye-size-icon)) / -2); }
 @media (min-width: 600px) { .ye-scrim { align-items: center; } .ye-sheet { max-width: 440px; border-radius: var(--ye-radius-r3); animation-name: ye-pop; } }
 @keyframes ye-fade { from { opacity: 0; } }
 @keyframes ye-up { from { transform: translateY(40%); opacity: 0; } }
 @keyframes ye-pop { from { transform: scale(.96); opacity: 0; } }
 .ye-toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--ye-toast-bottom, calc(var(--ye-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px)); z-index: 60; display: flex; flex-direction: column; align-items: var(--ye-toasts-align, stretch); gap: 8px; width: min(92vw, 440px); pointer-events: none; }
-.ye-toast { display: flex; align-items: center; gap: 12px; min-height: var(--ye-toast-h, var(--ye-size-touch)); padding: var(--ye-toast-pad, 0 8px 0 20px); border-radius: var(--ye-toast-radius, var(--ye-radius-r2)); font-weight: var(--ye-toast-weight, inherit); background: var(--ye-toast-bg); color: var(--ye-toast-fg); pointer-events: auto; animation: ye-up .25s var(--ye-ease-emphasized); }
+.ye-toast { display: flex; align-items: center; gap: 12px; min-height: var(--ye-toast-h, var(--ye-size-touch)); padding: var(--ye-toast-pad, 0 8px 0 20px); border: 0; border-radius: var(--ye-toast-radius, var(--ye-radius-r2)); box-shadow: none; font-weight: var(--ye-toast-weight, inherit); font-size: var(--ye-type-body-size); background: var(--ye-toast-bg); color: var(--ye-toast-fg); pointer-events: auto; animation: ye-up .25s var(--ye-ease-emphasized); }
 .ye-toast span { flex: 1; }
-.ye-toast-action { min-height: var(--ye-size-touch); padding: 0 12px; font-weight: 600; border-radius: var(--ye-radius-pill); }
+.ye-toast-action { min-height: var(--ye-size-touch); padding: 0 12px; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; font-weight: 600; border-radius: var(--ye-radius-pill); }
 
 /* Desktop compact controls (2026-10-16): desktop (≥900px, fine pointer) = mobile − 8px height, − 4px padding-x.
    Mobile/touch unchanged. Floor 36px hit target. Apps size their own inputs with --ye-ctl-h / --ye-ctl-px so rows match. */
@@ -66,17 +79,32 @@
 @media (min-width: 900px) and (pointer: fine) {
   :root { --ye-ctl-h: calc(var(--ye-size-touch) - 8px); --ye-ctl-px: 12px; --ye-ctl-chip-h: max(36px, calc(var(--ye-size-chip) - 8px)); }
   .ye-pill { min-height: var(--ye-pill-h, var(--ye-ctl-h)); padding: 0 var(--ye-pill-px, 16px); }
-  .ye-iconbtn { width: var(--ye-iconbtn-size, var(--ye-ctl-h)); height: var(--ye-iconbtn-size, var(--ye-ctl-h)); }
+  .ye-iconbtn { --ye-iconbtn-box: var(--ye-iconbtn-size, var(--ye-ctl-h)); width: var(--ye-iconbtn-box); height: var(--ye-iconbtn-box); }
   .ye-chip { min-height: var(--ye-ctl-chip-h); padding: 0 12px; }
   .ye-textbtn { min-height: var(--ye-ctl-h); }
   .ye-toast-action { min-height: var(--ye-ctl-h); padding: 0 8px; }
+}
+
+/* Accessible focus rings (keyboard only). Flat — outline, never box-shadow. */
+.ye-iconbtn:focus-visible,
+.ye-pill:focus-visible,
+.ye-chip:focus-visible,
+.ye-textbtn:focus-visible,
+.ye-tab:focus-visible,
+.ye-card:focus-visible,
+button.ye-listitem:focus-visible,
+.ye-toast-action:focus-visible,
+.ye-seg > button:focus-visible,
+.ye-chip-input > .ye-chip-remove:focus-visible {
+  outline: 2px solid var(--ye-fg);
+  outline-offset: 2px;
 }
 
 /* Form fields (2026-10-16). Canon: at rest fill XOR outline.
    .ye-field = text input / select / combobox / date: OUTLINE (transparent, 1px --ye-field-line). Focus: border → --ye-field-line-focus + 1px inner outline (no shadows).
    .ye-search = search field: FILL (--ye-search-fill, no border) — it behaves almost like a button.
    Radius pill; textarea r1 (12). Height follows --ye-ctl-h (compact on desktop). */
-.ye-field, .ye-search { box-sizing: border-box; width: 100%; min-height: var(--ye-ctl-h); padding: 0 var(--ye-ctl-px); border-radius: var(--ye-radius-pill); font: inherit; font-size: var(--ye-type-body-size); color: var(--ye-fg); outline: 0 solid transparent; appearance: none; -webkit-appearance: none; transition: border-color .15s var(--ye-ease-emphasized); }
+.ye-field, .ye-search { box-sizing: border-box; width: 100%; min-height: var(--ye-ctl-h); padding: 0 var(--ye-ctl-px); border-radius: var(--ye-radius-pill); box-shadow: none; font: inherit; font-size: var(--ye-type-body-size); color: var(--ye-fg); outline: 0 solid transparent; appearance: none; -webkit-appearance: none; transition: border-color .15s var(--ye-ease-emphasized); }
 .ye-field { background: transparent; border: 1px solid var(--ye-field-line); }
 .ye-field:hover { border-color: var(--ye-dim); }
 .ye-field:focus, .ye-field:focus-visible, .ye-field:focus-within { border-color: var(--ye-field-line-focus); outline: 1px solid var(--ye-field-line-focus); outline-offset: -2px; }
@@ -101,21 +129,23 @@ select.ye-field { padding-right: calc(var(--ye-ctl-px) + 24px); background-image
 .ye-pill-primary:hover:not(:disabled) { opacity: var(--ye-pill-primary-hover-opacity, 1); background: var(--ye-pill-primary-hover, var(--ye-pill-primary-bg, var(--ye-fg))); }
 .ye-pill-sm { min-height: var(--ye-pill-sm-h, var(--ye-pill-h, var(--ye-ctl-h))); padding: 0 var(--ye-pill-sm-px, var(--ye-pill-px, 16px)); }
 .ye-pill-lg { min-height: var(--ye-pill-lg-h, var(--ye-size-primary)); padding: 0 var(--ye-pill-lg-px, 24px); }
-.ye-iconbtn-sm { width: var(--ye-iconbtn-sm-size, var(--ye-iconbtn-size, var(--ye-ctl-h))); height: var(--ye-iconbtn-sm-size, var(--ye-iconbtn-size, var(--ye-ctl-h))); }
+.ye-iconbtn-sm { --ye-iconbtn-box: var(--ye-iconbtn-sm-size, var(--ye-iconbtn-size, var(--ye-ctl-h))); width: var(--ye-iconbtn-box); height: var(--ye-iconbtn-box); }
 .ye-pill:disabled, .ye-iconbtn:disabled { opacity: var(--ye-disabled-opacity, .4); cursor: default; transform: none; }
 /* Input chip (removable token: label + ×): FILLED tonal, no border. Filter chips stay .ye-chip (outlined). */
-.ye-chip-input { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; min-height: var(--ye-ctl-h); padding: 0 4px 0 16px; border-radius: var(--ye-radius-pill); background: var(--ye-chip-input-bg, var(--ye-tone2)); }
-.ye-chip-input > .ye-chip-label { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: transparent; }
-.ye-chip-input > .ye-chip-remove { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: transparent; display: inline-flex; align-items: center; justify-content: center; }
+.ye-chip-input { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; min-height: var(--ye-ctl-h); padding: 0 4px 0 16px; border: 0; border-radius: var(--ye-radius-pill); background: var(--ye-chip-input-bg, var(--ye-tone2)); box-shadow: none; font-size: var(--ye-type-body-size); }
+.ye-chip-input > .ye-chip-label { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: transparent; font: inherit; color: inherit; }
+.ye-chip-input > .ye-chip-remove { position: relative; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; }
+/* Expand remove hit area to ≥48 without shifting the chip layout. */
+.ye-chip-input > .ye-chip-remove::after { content: ''; position: absolute; inset: -6px; }
 .ye-toast-pill { --ye-toast-radius: var(--ye-radius-pill); }
 @media (prefers-reduced-motion: reduce) { .ye-pill:active, .ye-iconbtn:active { transform: none; } }
 
-/* Bottom tab bar: .ye-tabbar > .ye-tab (icon, optional label). Flat, hairline on top, safe-area aware. */
-.ye-tabbar { box-sizing: border-box; display: flex; height: calc(var(--ye-tabbar-h, 56px) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--ye-tabbar-bg, var(--ye-bg)); border-top: 1px solid var(--ye-tabbar-line, var(--ye-line)); }
-.ye-tabbar > .ye-tab { flex: 1; min-width: 0; height: var(--ye-tabbar-h, 56px); border: 0; background: transparent; }
+/* Bottom tab bar: .ye-tabbar > .ye-tab (icon, optional label). Flat, hairline on top, safe-area aware. No horizontal inset — tabs own the content edge. */
+.ye-tabbar { box-sizing: border-box; display: flex; height: calc(var(--ye-tabbar-h, 56px) + env(safe-area-inset-bottom, 0px)); padding: 0; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--ye-tabbar-bg, var(--ye-bg)); border: 0; border-top: 1px solid var(--ye-tabbar-line, var(--ye-line)); box-shadow: none; }
+.ye-tabbar > .ye-tab { flex: 1; min-width: 0; height: var(--ye-tabbar-h, 56px); border: 0; background: transparent; box-shadow: none; }
 /* Segmented control: tonal track (fill), selected segment filled fg. Hooks: --ye-seg-bg, --ye-seg-on-bg/-fg, --ye-seg-item-h, --ye-seg-weight. */
-.ye-seg { display: flex; gap: 4px; padding: 4px; border-radius: var(--ye-radius-pill); background: var(--ye-seg-bg, var(--ye-tone)); }
-.ye-seg > button { flex: 1; min-width: 0; height: var(--ye-seg-item-h, max(36px, calc(var(--ye-ctl-h) - 8px))); border: 0; border-radius: var(--ye-radius-pill); background: transparent; color: inherit; font: inherit; font-weight: var(--ye-seg-weight, 500); }
+.ye-seg { display: flex; gap: 4px; padding: 4px; border: 0; border-radius: var(--ye-radius-pill); background: var(--ye-seg-bg, var(--ye-tone)); box-shadow: none; }
+.ye-seg > button { flex: 1; min-width: 0; height: var(--ye-seg-item-h, max(36px, calc(var(--ye-ctl-h) - 8px))); border: 0; border-radius: var(--ye-radius-pill); background: transparent; box-shadow: none; color: inherit; font: inherit; font-size: var(--ye-type-body-size); font-weight: var(--ye-seg-weight, 500); }
 .ye-seg > button:is(.is-on, [aria-pressed='true'], [aria-selected='true']) { background: var(--ye-seg-on-bg, var(--ye-fg)); color: var(--ye-seg-on-fg, var(--ye-on-fg)); }
 /* App switcher rail (apps.tsx): desktop only (RAIL_MEDIA, hidden below 900 px); tile = compact control height (40 on fine pointer), column = tile + 2×8.
    Same in every ye-app: apps must not restyle .ye-rail* (docs/apps.md). z-index 20: the sticky rail is its own stacking context, so it must sit above
@@ -124,7 +154,7 @@ select.ye-field { padding-right: calc(var(--ye-ctl-px) + 24px); background-image
 .ye-rail-mark { display: inline-flex; align-items: center; justify-content: center; height: 52px; color: var(--ye-fg); flex: none; }
 .ye-rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .ye-rail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.ye-rail-item { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--ye-rail-tile); height: var(--ye-rail-tile); padding: 0; border: 0; border-radius: var(--ye-radius-r1); background: none; color: var(--ye-fg); font: inherit; text-decoration: none; cursor: pointer; }
+.ye-rail-item { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--ye-rail-tile); height: var(--ye-rail-tile); padding: 0; border: 0; border-radius: var(--ye-radius-r1); background: none; box-shadow: none; color: var(--ye-fg); font: inherit; text-decoration: none; cursor: pointer; }
 .ye-rail-item > svg { color: var(--ye-fg); opacity: 1; }
 .ye-rail-item:hover { background: var(--ye-tone); }
 .ye-rail-item.is-current { background: var(--ye-tone2); }
